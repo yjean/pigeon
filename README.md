@@ -110,9 +110,10 @@ pigeon account remove me@gmail.com # revoke at Google + delete from Keychain
   MIME type (`multipart/mixed`), the only hint in Gmail's cheap `metadata` format; a rare
   message without a real file (some calendar invites) can show it too.
 
-- **Theme**: Catppuccin Mocha (`internal/tui/theme.go`), colors mapped to the Catppuccin
-  style guide roles; modes match LazyVim's lualine (NORMAL blue, INSERT green, READ mauve).
+- **Theme**: Catppuccin Mocha by default (`internal/tui/theme.go`), colors mapped to the
+  Catppuccin style guide roles; modes match LazyVim's lualine (NORMAL blue, INSERT green, READ mauve).
   No background is painted except selection and badges, so transparent terminals stay transparent.
+  `~/.config/pigeon/theme.toml` overrides any of the colors (see Config).
 
 - **Go**: single static binary, ~10 ms startup, and Bubble Tea for the upcoming TUI.
 - **Scope** `gmail.modify`: read, compose, send, label, archive, trash (no permanent delete).
@@ -125,10 +126,47 @@ pigeon account remove me@gmail.com # revoke at Google + delete from Keychain
   - `signatures/<email>.txt`: the account's signature, inserted verbatim under what you
     write (above the quote in replies and forwards). Start it with `-- ` (dash dash space)
     so mail clients recognize it. No file, no signature.
+  - `theme.toml`: optional colors, flat `key = "#rrggbb"` lines; any key left out keeps its
+    Catppuccin Mocha default. Keys: `text`, `text_muted`, `text_dim`, `text_faint`, `border`,
+    `border_focus`, `selection`, `cursor`, `badge_text` (text on badges and mode pills),
+    `primary` (names, unread, NORMAL), `secondary` (titles, your messages, READ), `success`
+    (INSERT, marks), `warning` (stars), `attention` (counts, busy, SEARCH), `error`.
+    A running pigeon rereads it on `SIGUSR1` (`pkill -USR1 -x pigeon`), so a script that
+    regenerates it can recolor pigeon live; a broken file keeps the colors on screen and flashes
+    the error. See below for following the [Omarchy](https://omarchy.org) theme.
 - **Contacts** for autocomplete: `~/.cache/pigeon/<email>/contacts.json`, built from the
   recipients of your last 500 sent emails (then incrementally) and the senders of synced mail.
   No Contacts API scope needed.
 - **Cache**: `~/.cache/pigeon/<email>/` (`$XDG_CACHE_HOME` respected), files 0600.
   First paint comes from disk (~1 ms); a sync re-downloads only threads whose `historyId` changed.
   HTML views (`O`) are written to `~/.cache/pigeon/html/<message id>.html` (0600, directory 0700) and opened from there.
+- **Omarchy**: to follow the desktop theme, render `theme.toml` from an Omarchy template and
+  reload pigeon on each theme switch:
+
+  ```sh
+  # ~/.config/omarchy/themed/pigeon.toml.tpl (Omarchy fills in the {{ }} on each switch)
+  text = "{{ foreground }}"
+  text_muted = "{{ mix foreground background 20% }}"
+  text_dim = "{{ mix foreground background 40% }}"
+  text_faint = "{{ muted }}"
+  border = "{{ mix background foreground 20% }}"
+  border_focus = "{{ accent }}"
+  selection = "{{ selection_background }}"
+  cursor = "{{ cursor }}"
+  badge_text = "{{ background }}"
+  primary = "{{ blue }}"
+  secondary = "{{ magenta }}"
+  success = "{{ green }}"
+  warning = "{{ yellow }}"
+  attention = "{{ orange }}"
+  error = "{{ red }}"
+  ```
+
+  ```sh
+  ln -sfn ~/.local/state/omarchy/current/theme/pigeon.toml ~/.config/pigeon/theme.toml
+  printf '#!/bin/bash\npkill -USR1 -x pigeon || true\n' > /tmp/pigeon-hook
+  omarchy hook install theme-set /tmp/pigeon-hook
+  omarchy theme refresh   # renders the template for the current theme
+  ```
+
 - Gmail REST is called directly over `net/http` (no heavy generated SDK), so the binary stays small.

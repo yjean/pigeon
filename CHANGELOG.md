@@ -11,6 +11,9 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor v
   *View as HTML with remote images* matches `O`. Either way scripts, frames and event handlers are
   stripped and inline (`cid:`) images are embedded. The page is written to `~/.cache/pigeon/html/` (0600).
 - `mise.toml` pins Go 1.26 for building (`mise install`).
+- Themes: `~/.config/pigeon/theme.toml` overrides any color of the Catppuccin Mocha default, and a
+  running pigeon rereads it on `SIGUSR1`. The README shows how to follow the Omarchy theme with
+  a template and a `theme-set` hook.
 
 ### Changed
 - Conversations read as an accordion: the newest and unread messages open, the others folded to
