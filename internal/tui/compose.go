@@ -32,8 +32,8 @@ func (c *composer) suggestionLines(f composeField, w int) []string {
 		}
 		if i == c.suggIdx {
 			sel := lipgloss.NewStyle().Background(cSelBg)
-			line := sel.Foreground(cSelBar).Render("▸ ") + sel.Foreground(text).Bold(true).Render(name) +
-				sel.Foreground(overlay1).Render("  "+email+" ")
+			line := sel.Foreground(cSelBar).Render("▸ ") + sel.Foreground(cText).Bold(true).Render(name) +
+				sel.Foreground(cTextDim).Render("  "+email+" ")
 			out[i] = strings.Repeat(" ", 11) + line
 		} else {
 			out[i] = strings.Repeat(" ", 13) + sBase.Render(name) + sDim.Render("  "+email)
@@ -99,11 +99,6 @@ func newComposer(title string, acct int, o gmail.Outgoing, field composeField) (
 		ti.Prompt = ""
 		ti.Placeholder = placeholder
 		ti.CharLimit = 0
-		st := textinput.DefaultDarkStyles()
-		st.Focused.Text, st.Blurred.Text = sBase, sMuted
-		st.Focused.Placeholder, st.Blurred.Placeholder = sFaint, sFaint
-		st.Cursor.Color = cCursor
-		ti.SetStyles(st)
 		ti.SetValue(v)
 		return ti
 	}
@@ -121,15 +116,28 @@ func newComposer(title string, acct int, o gmail.Outgoing, field composeField) (
 	c.body.CharLimit = 0
 	c.body.MaxHeight = 0
 	c.body.Placeholder = "Write your message…"
+	c.restyle()
+	c.body.SetValue(o.Body)
+	c.body.MoveToBegin()
+	return c, c.focus(field)
+}
+
+// restyle applies the current palette to the composer's inputs, which keep
+// their own copy of the styles.
+func (c *composer) restyle() {
+	ist := textinput.DefaultDarkStyles()
+	ist.Focused.Text, ist.Blurred.Text = sBase, sMuted
+	ist.Focused.Placeholder, ist.Blurred.Placeholder = sFaint, sFaint
+	ist.Cursor.Color = cCursor
+	for _, ti := range []*textinput.Model{&c.to, &c.cc, &c.subject} {
+		ti.SetStyles(ist)
+	}
 	st := textarea.DefaultDarkStyles()
 	st.Focused.CursorLine = lipgloss.NewStyle()
 	st.Focused.Text, st.Blurred.Text = sBase, sMuted
 	st.Focused.Placeholder, st.Blurred.Placeholder = sFaint, sFaint
 	st.Cursor.Color = cCursor
 	c.body.SetStyles(st)
-	c.body.SetValue(o.Body)
-	c.body.MoveToBegin()
-	return c, c.focus(field)
 }
 
 func (c *composer) focus(f composeField) tea.Cmd {

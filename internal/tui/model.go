@@ -153,6 +153,8 @@ type Model struct {
 	w, h     int
 	pendingG bool
 	help     bool
+
+	themeErr error // the theme file failed to load at startup
 }
 
 type (
@@ -173,6 +175,8 @@ type (
 	syncTick    struct{}
 	pollTick    struct{}
 	harvestTick struct{}
+	// themeReloadMsg asks to reread the theme file (SIGUSR1).
+	themeReloadMsg struct{}
 	pollMsg     struct {
 		acct    int
 		changed bool
@@ -194,7 +198,12 @@ func Run(accounts []config.Account) error {
 		ac.loaded = ac.threads != nil
 		m.accts = append(m.accts, ac)
 	}
-	_, err := tea.NewProgram(m).Run()
+	pal, err := loadTheme()
+	applyPalette(pal)
+	m.themeErr = err
+	p := tea.NewProgram(m)
+	defer watchThemeReload(p)()
+	_, err = p.Run()
 	return err
 }
 
@@ -206,6 +215,9 @@ func (m *Model) Init() tea.Cmd {
 		tea.Tick(harvestDelay, func(time.Time) tea.Msg { return harvestTick{} })}
 	for i := range m.accts {
 		cmds = append(cmds, m.sync(i))
+	}
+	if m.themeErr != nil {
+		cmds = append(cmds, m.flashMsg("Theme: "+m.themeErr.Error(), true))
 	}
 	return tea.Batch(cmds...)
 }
@@ -302,6 +314,18 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.w, m.h = msg.Width, msg.Height
 		m.refreshReader(false)
 		m.sizeComposer()
+
+	case themeReloadMsg:
+		pal, err := loadTheme()
+		if err != nil {
+			// Keep the colors on screen rather than falling back mid-session.
+			return m, m.flashMsg("Theme: "+err.Error(), true)
+		}
+		applyPalette(pal)
+		m.refreshReader(false) // the reader caches rendered text
+		if m.composer != nil {
+			m.composer.restyle()
+		}
 
 	case tea.KeyPressMsg:
 		if m.composer != nil {

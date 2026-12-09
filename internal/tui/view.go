@@ -138,7 +138,7 @@ func renderRow(s gmail.Summary, w int, selected, focused, marked bool) string {
 	if selected {
 		c := cSelBar
 		if !focused {
-			c = overlay0
+			c = cTextFaint
 		}
 		lead = st(lipgloss.NewStyle().Foreground(c)).Render("▌")
 	}
@@ -515,7 +515,7 @@ func scrollbar(offset, visible, total int) []string {
 	thumb := max(visible*visible/total, 1)
 	pos := offset * (visible - thumb) / max(total-visible, 1)
 	for i := pos; i < pos+thumb && i < visible; i++ {
-		bar[i] = fg(overlay1).Render("┃")
+		bar[i] = fg(cTextDim).Render("┃")
 	}
 	return bar
 }

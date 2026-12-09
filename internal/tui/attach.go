@@ -109,9 +109,9 @@ func (c *composer) openBrowser() tea.Cmd {
 	st := filepicker.DefaultStyles()
 	st.Cursor = fg(cSelBar)
 	st.Selected = fg(cSelBar).Bold(true)
-	st.Directory = fg(blue)
+	st.Directory = fg(cPrimary)
 	st.File = sBase
-	st.Symlink = fg(mauve)
+	st.Symlink = fg(cSecondary)
 	st.FileSize = sDim.Width(8).AlignHorizontal(lipgloss.Right)
 	st.EmptyDirectory = sFaint.SetString("(empty folder)")
 	st.DisabledFile, st.DisabledCursor, st.DisabledSelected = sFaint, sFaint, sFaint
