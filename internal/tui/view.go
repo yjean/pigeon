@@ -246,6 +246,9 @@ func (m *Model) renderReader(w, h int) string {
 	if m.composer != nil {
 		return m.renderComposer(w, h)
 	}
+	if m.labels != nil {
+		return m.renderLabels(w, h)
+	}
 	if m.picker != nil {
 		return m.renderPicker(w, h)
 	}
@@ -454,6 +457,7 @@ func helpLines() []string {
 		{"space  pgdn / pgup  ctrl+d / ctrl+u", "scroll the conversation"},
 		{"1-9  [ / ]", "switch account"},
 		{"gi gs gt gd ga", "inbox, starred, sent, drafts, all mail"},
+		{"gl", "go to label: type to filter, enter to open"},
 		{"e / #", "archive / move to trash"},
 		{"s / u", "star / mark unread (toggles)"},
 		{"x", "select / unselect a conversation, then e # s u act on all of them; esc clears"},

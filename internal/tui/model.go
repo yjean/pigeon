@@ -61,6 +61,8 @@ type account struct {
 
 	inboxUnread int // true unread inbox count from Gmail (-1 = unknown)
 
+	labelCounts map[string]labelCount // unread conversations by label ID (gl picker)
+
 	unreadOnly map[string]bool // by label: show unread threads only (U)
 	keep       map[string]bool // read during this unread-only session: stay listed until refresh
 	err        error
@@ -141,6 +143,7 @@ type Model struct {
 	lastUndo *undoable
 
 	picker    *picker          // links & attachments (o), nil when closed
+	labels    *labelPicker     // go to label (gl), nil when closed
 	search    *textinput.Model // "/" prompt, nil when closed
 	lastQuery string
 
@@ -177,7 +180,7 @@ type (
 	harvestTick struct{}
 	// themeReloadMsg asks to reread the theme file (SIGUSR1).
 	themeReloadMsg struct{}
-	pollMsg     struct {
+	pollMsg        struct {
 		acct    int
 		changed bool
 	}
@@ -334,6 +337,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.search != nil {
 			return m, m.searchKey(msg)
 		}
+		if m.labels != nil {
+			return m, m.labelsKey(msg)
+		}
 		if m.picker != nil {
 			return m, m.pickerKey(msg.String())
 		}
@@ -341,6 +347,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case savedMsg:
 		return m, m.onSaved(msg)
+
+	case labelsMsg:
+		return m, m.onLabels(msg)
+
+	case labelCountMsg:
+		m.onLabelCount(msg)
 
 	case htmlOpenedMsg:
 		return m, m.onHTMLOpened(msg)
@@ -449,6 +461,11 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			*m.search, cmd = m.search.Update(msg)
 			return m, cmd
 		}
+		if m.labels != nil {
+			var cmd tea.Cmd
+			m.labels.input, cmd = m.labels.input.Update(msg)
+			return m, cmd
+		}
 	}
 	return m, nil
 }
@@ -479,6 +496,9 @@ func (m *Model) onKey(key string) tea.Cmd {
 		}
 		if box, ok := mailboxes[key]; ok {
 			return m.switchMailbox(box)
+		}
+		if key == "l" {
+			return m.openLabels()
 		}
 		return nil
 	}

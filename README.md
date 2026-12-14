@@ -22,7 +22,7 @@ A fast, keyboard-driven Gmail client for the terminal, inspired by [slk](https:/
 - [x] Signatures, one per account (plain text, see Config below)
 - [x] Attachments: attach files (`ctrl+a` browser or drag & drop), forward with attachments; 📎 on list rows
 - [x] Archive / trash / star / mark unread, with undo, on one conversation or several (`x`)
-- [ ] Labels sidebar
+- [x] Go to label (`gl`): fuzzy picker, recents first, unread counts; the label opens as a mailbox
 - [x] Search (`/`, Gmail search syntax)
 - [x] Links & attachments picker (`o`): open links, save/open attachments, copy links
 - [x] HTML view in the browser, scripts stripped: `O` with remote images, *View as HTML* in `o` with them blocked
@@ -84,6 +84,7 @@ pigeon account remove me@gmail.com # revoke at Google + delete from Keychain
 | `space`, `pgdn` / `pgup`, `ctrl+d` / `ctrl+u` | scroll the conversation (the focus follows) |
 | `1`–`9`, `[` / `]` | switch account |
 | `gi` `gs` `gt` `gd` `ga` | inbox, starred, sent, drafts, all mail |
+| `gl` | go to label: type to filter (fuzzy, on the full path: `acfa` → `Clients/Acme/Factures`), `↑` `↓` / `ctrl+n` `ctrl+p` to move, `enter` to open, `esc` to close; recently opened labels come first |
 | `e` / `#` | archive / move to trash |
 | `s` / `u` | star / mark unread (toggles) |
 | `x` | select / unselect the conversation; `e` `#` `s` `u` then act on all selected ones, `esc` clears |
@@ -139,6 +140,7 @@ pigeon account remove me@gmail.com # revoke at Google + delete from Keychain
   No Contacts API scope needed.
 - **Cache**: `~/.cache/pigeon/<email>/` (`$XDG_CACHE_HOME` respected), files 0600.
   First paint comes from disk (~1 ms); a sync re-downloads only threads whose `historyId` changed.
+  `labels.json` and `recent-labels.json` back the `gl` picker (the list shows at once, then refreshes).
   HTML views (`O`) are written to `~/.cache/pigeon/html/<message id>.html` (0600, directory 0700) and opened from there.
 - **Omarchy**: to follow the desktop theme, render `theme.toml` from an Omarchy template and
   reload pigeon on each theme switch:

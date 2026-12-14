@@ -310,9 +310,11 @@ func viewQuery(view string) (labels []string, query string) {
 		}
 		return strings.Split(view, "+"), ""
 	}
-	op := map[string]string{"": "", "INBOX": "in:inbox", "STARRED": "is:starred", "SENT": "in:sent", "DRAFT": "in:drafts"}[base]
-	if op == "" && base != "" {
-		op = "label:" + base
+	op, ok := map[string]string{"": "", "INBOX": "in:inbox", "STARRED": "is:starred", "SENT": "in:sent", "DRAFT": "in:drafts"}[base]
+	if !ok {
+		// Search only knows labels by name, and a view holds the ID: filter
+		// the label per thread and the unread flag per message.
+		return []string{base}, "is:unread"
 	}
 	return nil, strings.TrimSpace(op + " is:unread")
 }

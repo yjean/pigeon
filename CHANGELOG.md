@@ -14,6 +14,10 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor v
 - Themes: `~/.config/pigeon/theme.toml` overrides any color of the Catppuccin Mocha default, and a
   running pigeon rereads it on `SIGUSR1`. The README shows how to follow the Omarchy theme with
   a template and a `theme-set` hook.
+- `gl` goes to a label: a picker that filters the account's labels as you type (fuzzy, on the full
+  path: `acfa` finds `Clients/Acme/Factures`), recently opened ones first, with unread counts.
+  System labels are in it too (Important, Spam, Trash, the categories). The label opens as a
+  mailbox, cached and synced like the inbox, with `U` for unread only.
 
 ### Changed
 - Conversations read as an accordion: the newest and unread messages open, the others folded to

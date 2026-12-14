@@ -80,6 +80,9 @@ func (c *Client) listThreads(ctx context.Context, labelIDs []string, query strin
 	q := url.Values{"maxResults": {fmt.Sprint(max)}}
 	for _, l := range labelIDs {
 		q.Add("labelIds", l)
+		if l == "SPAM" || l == "TRASH" { // else left out, even when asked for
+			q.Set("includeSpamTrash", "true")
+		}
 	}
 	if query != "" {
 		q.Set("q", query)
